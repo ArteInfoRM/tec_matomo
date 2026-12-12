@@ -30,7 +30,7 @@ if (!Validate::isLoadedObject($shop) || !$shop->active) {
 Shop::setContext(Shop::CONTEXT_SHOP, (int) $shopId);
 try {
     $module = Module::getInstanceByName('tec_matomo');
-    if (!($module instanceof Tec_matomo)) {
+    if (!$module instanceof Tec_matomo) {
         throw new RuntimeException('Purchase module unavailable.');
     }
     $module->setPurchaseWorkerShop($shop);

@@ -38,5 +38,4 @@ function upgrade_module_1_1_3($object)
     Configuration::updateValue('TEC_MATOMO_LG_PURPOSE', 3);
 
     return true;
-
 }

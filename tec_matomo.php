@@ -601,7 +601,6 @@ class Tec_matomo extends Module
         $allowedConsentManagers = ['disabled', 'lg', 'artcookie', 'iubenda', 'cookiebot', 'cookieyes'];
 
         foreach (array_keys($form_values) as $key) {
-
             switch ($key) {
                 case 'TEC_MATOMO_PURCHASE_STATES[]':
                     Configuration::updateValue('TEC_MATOMO_PURCHASE_STATES', $purchaseSettings['states']);
@@ -789,7 +788,6 @@ class Tec_matomo extends Module
 
     public function hookActionFrontControllerSetMedia($params)
     {
-
         if ((int) Configuration::get('TEC_MATOMO_ACTIVE') !== 1) {
             return;
         }
@@ -862,7 +860,6 @@ class Tec_matomo extends Module
                 ]
             );
         }
-
     }
 
     public function hookDisplayBackOfficeHeader($params)
@@ -1905,7 +1902,6 @@ class Tec_matomo extends Module
 
             // userid effettivo
             'motomo_customer' => $idCustomer,
-
         ]);
 
         if ($active === 1 && $matomoUrl !== '' && $matomoId > 0) {
@@ -1913,7 +1909,6 @@ class Tec_matomo extends Module
         }
 
         return '';
-
     }
 
     public function hookDisplayOrderConfirmation($params)
