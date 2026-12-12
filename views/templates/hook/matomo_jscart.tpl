@@ -15,6 +15,20 @@
 
 <script type="text/javascript">
 (function () {
+  function track(command) {
+    {/literal}
+    {if $matomo_cookiechoices}
+    {literal}
+    if (window.tecMatomoEvent) {
+      window.tecMatomoEvent(command);
+    }
+    {/literal}
+    {else}
+    window._paq.push(command);
+    {/if}
+    {literal}
+  }
+
   function toNumber(v) {
     if (typeof v === 'number') return v;
     if (typeof v === 'string') {
@@ -76,7 +90,7 @@
   function pushCartState(cart) {
     if (!cart || !Array.isArray(cart.products)) return;
 
-    _paq.push(['clearEcommerceCart']);
+    track(['clearEcommerceCart']);
 
     for (var i = 0; i < cart.products.length; i++) {
       var pr = cart.products[i];
@@ -85,7 +99,7 @@
       qty = parseInt(qty, 10) || 1;
       var price = unitPrice(pr, qty);
 
-      _paq.push([
+      track([
         'addEcommerceItem',
         makeSku(pr),
         pr.name || null,
@@ -100,7 +114,7 @@
       cart?.totals?.total?.amount != null ? cart.totals.total.amount :
       (cart?.total != null ? toNumber(cart.total) : 0);
 
-    _paq.push(['trackEcommerceCartUpdate', Number(total) || 0]);
+    track(['trackEcommerceCartUpdate', Number(total) || 0]);
   }
 
   function onUpdateCart(event) {

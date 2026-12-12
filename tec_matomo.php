@@ -7,7 +7,7 @@
  *  @author    Tecnoacquisti.com <shop@tecnoacquisti.com>
  *  @copyright 2009-2026 Tecnoacquisti.com
  *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
- *  @version   1.3.1
+ *  @version   1.3.2
  */
 
 if (!defined('_PS_VERSION_')) {
@@ -27,7 +27,7 @@ class Tec_matomo extends Module
     {
         $this->name = 'tec_matomo';
         $this->tab = 'analytics_stats';
-        $this->version = '1.3.1';
+        $this->version = '1.3.2';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
 
@@ -555,6 +555,12 @@ class Tec_matomo extends Module
         );
     }
 
+    public function usesCookieChoices()
+    {
+        return $this->active && (int) Configuration::get('TEC_MATOMO_ACTIVE') === 1
+            && $this->getConsentManagerMode() === 'artcookie';
+    }
+
     protected function getConsentManagerMode()
     {
         $manager = (string) Configuration::get('TEC_MATOMO_CONSENT_MANAGER');
@@ -805,18 +811,6 @@ class Tec_matomo extends Module
                     'position'   => 'head',
                     'priority'   => 40,
                     'attributes' => 'defer', // ok tenere defer qui
-                ]
-            );
-        }
-
-        if ($consentManager === 'artcookie') {
-            $this->context->controller->registerJavascript(
-                'module-' . $this->name . '-artcookie-bridge',
-                $this->_path . 'views/js/matomo-artcookie-bridge.js',
-                [
-                    'position' => 'head',
-                    'priority' => 41,
-                    'attributes' => 'defer',
                 ]
             );
         }
@@ -1794,6 +1788,13 @@ class Tec_matomo extends Module
         $cookiebotEnable = $consentManager === 'cookiebot' ? 1 : 0;
         $cookieyesEnable = $consentManager === 'cookieyes' ? 1 : 0;
 
+        if ($artCookieEnable) {
+            // The pixel cannot check consent. Keep persistent identifiers out of cookieless requests.
+            $addNoscript = 0;
+            $useUserId = 0;
+            $useCrossDomain = 0;
+        }
+
         // userid dal cliente loggato
         $idCustomer = null;
         if (isset($this->context->customer) && $this->context->customer->isLogged()) {
@@ -1950,6 +1951,7 @@ class Tec_matomo extends Module
         }
         $this->trackedOrderIds[$idOrder] = true;
         $this->smarty->assign([
+            'matomo_cookiechoices' => $this->getConsentManagerMode() === 'artcookie',
             'ecommerce' => 1,
             'order_id' => $this->purchaseIdentifier($order),
             'total_paid' => $payload['revenue'],
@@ -1974,6 +1976,8 @@ class Tec_matomo extends Module
         $active = Configuration::get('TEC_MATOMO_ACTIVE');
         $ecommerce = Configuration::get('TEC_MATOMO_ECOMMERCE');
         if ($active == 1 && $ecommerce ==1) {
+            $this->smarty->assign('matomo_cookiechoices', $this->getConsentManagerMode() === 'artcookie');
+
             return $this->display(__FILE__, 'matomo_jscart.tpl');
         }
 

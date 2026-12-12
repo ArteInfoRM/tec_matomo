@@ -14,11 +14,25 @@
 <!-- Start Matomo PrestaShop Module by https://www.tecnoacquisti.com -->
 {literal}
 <script type="text/javascript">
+(function () {
+    function start(mode, granted) {
     var _paq = window._paq = window._paq || [];
     {/literal}
 
     {* ===== PRIVACY ===== *}
-    {if $matomo_lg_enable == 1 || $matomo_artcookie_enable == 1 || $matomo_iubenda_enable == 1 || $matomo_cookiebot_enable == 1 || $matomo_cookieyes_enable == 1}
+    {if $matomo_artcookie_enable == 1}
+    {literal}
+    if (mode === 'basic') {
+        _paq.push(['requireConsent']);
+        _paq.push(['setConsentGiven']);
+    } else if (mode === 'cookieless') {
+        _paq.push(['disableCookies']);
+    } else {
+        _paq.push(['requireCookieConsent']);
+        _paq.push([granted ? 'setCookieConsentGiven' : 'forgetCookieConsentGiven']);
+    }
+    {/literal}
+    {elseif $matomo_lg_enable == 1 || $matomo_iubenda_enable == 1 || $matomo_cookiebot_enable == 1 || $matomo_cookieyes_enable == 1}
     // Consent manager integration: We always start with requireCookieConsent
     _paq.push(['requireCookieConsent']);
     {else}
@@ -107,7 +121,13 @@
     {literal}
 
     /* ===== BASE TRACKING ===== */
+    {/literal}
+    {if $matomo_artcookie_enable == 1}
+    window.tecMatomoEvent(['trackPageView']);
+    {else}
     _paq.push(['trackPageView']);
+    {/if}
+    {literal}
     _paq.push(['enableLinkTracking']);
 
     (function() {
@@ -117,6 +137,15 @@
         var d = document, g = d.createElement('script'), s = d.getElementsByTagName('script')[0];
         g.async = true; g.src = u + 'matomo.js'; s.parentNode.insertBefore(g, s);
     })();
+    }
+    {/literal}
+    {if $matomo_artcookie_enable == 1}
+        {include file='module:tec_matomo/views/templates/hook/artcookie-bridge.tpl'}
+    {else}
+        start();
+    {/if}
+    {literal}
+}());
 </script>
 {/literal}
 

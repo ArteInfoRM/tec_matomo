@@ -156,6 +156,30 @@ accidental replay. The ledger stores order/shop IDs, a target hash, status,
 attempts and timestamps; it stores no product payload, email addresses or network data.
 It must not be deleted as routine cache cleanup.
 
+## Art Cookie Choices Pro
+
+Upgrade Cookiechoices to 1.7.1 before enabling the integration. Select
+**Art Cookie Choices Pro** under **Consent manager integration**, enable the
+tracker and choose the Matomo mode in Cookiechoices. Clear the PrestaShop and
+JavaScript caches, especially after updating the previous consent bridge.
+The integration takes precedence over the standalone privacy setting. It
+does not depend on Google Consent Mode.
+
+| Matomo mode | Before Analytics consent | After Analytics consent | After withdrawal |
+| --- | --- | --- | --- |
+| Basic | No script or tracking requests | Load the tracker and allow cookies | Stop new tracking and disable cookies |
+| Advanced (default) | Measure without cookies | Allow cookies | Continue without cookies |
+| Cookieless | Measure without cookies | Continue without cookies | Continue without cookies |
+
+Basic does not replay skipped cart or order events. A page view can be sent
+when the visitor accepts on the current page. Withdrawal cannot retract
+requests already sent. The tracker remains in memory until navigation.
+When Cookiechoices is selected, the tracking pixel, User ID and cross-domain
+linking are suppressed. If the Cookiechoices subscription is unavailable,
+the managed tracker stays off. Server purchases require the consent manager
+to be disabled and remain unavailable with this integration, even in Cookieless
+mode. Cookieless measurement can still transfer order information.
+
 ## Cookie consent integrations
 
 Matomo does not use Google Consent Mode. When Matomo cookies require consent, this module can call Matomo's cookie consent API after the selected cookie banner grants analytics/statistics consent.
@@ -163,7 +187,7 @@ Matomo does not use Google Consent Mode. When Matomo cookies require consent, th
 Supported integrations:
 
 - **LG Cookies Law (Línea Gráfica)**: uses the configured LG Analytics purpose ID.
-- **Art Cookie Choices Pro**: reads the analytics/performance consent preferences exposed by the banner cookies.
+- **Art Cookie Choices Pro**: uses the current Analytics choice from Cookiechoices 1.7.1 or later. Performance alone cannot enable Analytics.
 - **iubenda**: reads `_iub.cs.api.getPreferences()` and the configured Analytics purpose ID. The default purpose ID is `4`, but it can be changed in the module configuration.
 - **Cookiebot**: reads `Cookiebot.consent.statistics` and listens to Cookiebot consent events.
 - **CookieYes**: reads `getCkyConsent()` and the Analytics category exposed by the CookieYes banner.
