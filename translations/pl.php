@@ -65,7 +65,7 @@ $_MODULE['<{tec_matomo}prestashop>tec_matomo_49a4702fcdd59d414613f0328df33974'] 
 $_MODULE['<{tec_matomo}prestashop>tec_matomo_ee05ac258fe122ddab51527d4553ba41'] = 'To nie jest ważny dowód tożsamości';
 $_MODULE['<{tec_matomo}prestashop>tec_matomo_fe11918c8a4837451334c1f89529403d'] = 'To nie jest prawidłowa domena podstawowa';
 $_MODULE['<{tec_matomo}prestashop>tec_matomo_6b53661bedb84b5fad588b454aeb3ca2'] = 'nie jest prawidłowym wpisem domeny';
-$_MODULE['<{tec_matomo}prestashop>tec_matomo_bf2fc75849e7b30d8623837f4f716959'] = 'zawiera nieprawidłowe znaki (dozwolone: ​​A-Z, a-z, 0-9, _, -)';
+$_MODULE['<{tec_matomo}prestashop>tec_matomo_bf2fc75849e7b30d8623837f4f716959'] = "zawiera nieprawidłowe znaki (dozwolone: \u{200b}\u{200b}A-Z, a-z, 0-9, _, -)";
 $_MODULE['<{tec_matomo}prestashop>tec_matomo_e0452085e1894c0a48b16855ac6f5ebc'] = 'Interwał pulsu musi wynosić >= 5 sekund; wartość ustawiona na 5.';
 $_MODULE['<{tec_matomo}prestashop>tec_matomo_c888438d14855d7d96a2724ee9c306bd'] = 'Zapisano pomyślnie';
 $_MODULE['<{tec_matomo}prestashop>tec_matomo_60a449ec73e10cf5e78387d34fe72f59'] = 'Nie wykryto';

@@ -34,7 +34,7 @@ try {
         throw new RuntimeException('Purchase module unavailable.');
     }
     $module->setPurchaseWorkerShop($shop);
-    if (!Module::isEnabled('tec_matomo')) {
+    if (!$module->isEnabledForShopContext()) {
         fwrite(STDERR, "Module disabled in this shop.\n");
         exit(1);
     }

@@ -144,13 +144,13 @@ trait TecMatomoPurchaseTracking
     {
         if (version_compare(_PS_VERSION_, '8.0.0', '>=')) {
             require_once dirname(__DIR__) . '/src/Modern/PurchaseConnection.php';
-            $container = \PrestaShop\PrestaShop\Adapter\SymfonyContainer::getInstance();
+            $container = PrestaShop\PrestaShop\Adapter\SymfonyContainer::getInstance();
             if ($container && $container->has('doctrine.dbal.default_connection')) {
                 $connection = $container->get('doctrine.dbal.default_connection');
             } else {
                 $configuration = require _PS_ROOT_DIR_ . '/app/config/parameters.php';
                 $parameters = $configuration['parameters'];
-                $connection = \Doctrine\DBAL\DriverManager::getConnection([
+                $connection = Doctrine\DBAL\DriverManager::getConnection([
                     'driver' => 'pdo_mysql',
                     'host' => $parameters['database_host'],
                     'port' => !empty($parameters['database_port']) ? (int) $parameters['database_port'] : 3306,
@@ -160,7 +160,7 @@ trait TecMatomoPurchaseTracking
                     'charset' => 'utf8',
                 ]);
             }
-            $adapter = new \TecMatomo\Modern\PurchaseConnection($connection);
+            $adapter = new TecMatomo\Modern\PurchaseConnection($connection);
         } else {
             require_once __DIR__ . '/LegacyPurchaseConnection.php';
             $adapter = new TecMatomoLegacyPurchaseConnection();
@@ -418,5 +418,4 @@ trait TecMatomoPurchaseTracking
 
         return ['states' => json_encode($states), 'server' => (int) $server, 'token' => $token];
     }
-
 }

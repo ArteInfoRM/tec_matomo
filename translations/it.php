@@ -1,7 +1,7 @@
 <?php
 
 global $_MODULE;
-$_MODULE = array();
+$_MODULE = [];
 $_MODULE['<{tec_matomo}prestashop>tec_matomo_e2fee938d81c193fb62847583b14d83b'] = 'Matomo Analytics per PrestaShop, con tracciamento e-commerce';
 $_MODULE['<{tec_matomo}prestashop>tec_matomo_e7e6edd5fc55e32330bc89415c2ba971'] = 'Integra Matomo Analytics in PrestaShop per monitorare visite, interazioni ed attività e-commerce (visualizzazioni prodotti, carrelli e ordini), con supporto alle funzionalità di privacy e gestione consenso.';
 $_MODULE['<{tec_matomo}prestashop>tec_matomo_f4f70727dc34561dfde1a3c529b6205c'] = 'Configurazione';

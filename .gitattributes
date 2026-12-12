@@ -29,3 +29,5 @@
 config*.xml export-ignore
 /dist/ export-ignore
 /sbom.cdx.json export-ignore
+/.keep export-ignore
+*.old export-ignore

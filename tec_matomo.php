@@ -7,9 +7,9 @@
  *  @author    Tecnoacquisti.com <shop@tecnoacquisti.com>
  *  @copyright 2009-2026 Tecnoacquisti.com
  *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
+ *
  *  @version   1.3.2
  */
-
 if (!defined('_PS_VERSION_')) {
     exit;
 }
@@ -31,7 +31,7 @@ class Tec_matomo extends Module
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
 
-        /**
+        /*
          * Set $this->bootstrap to true if your module is compliant with bootstrap (PrestaShop 1.6)
          */
         $this->bootstrap = true;
@@ -78,18 +78,18 @@ class Tec_matomo extends Module
         Configuration::updateValue('TEC_MATOMO_ARTCOOKIE_ENABLE', false);
         Configuration::updateValue('TEC_MATOMO_IUBENDA_PURPOSE', 4);
 
-        return parent::install() &&
-            $this->installStatsTab() &&
-            $this->registerHook('displayFooterProduct') &&
-            $this->registerHook('displayFooter') &&
-            $this->registerHook('displayOrderConfirmation') &&
-            $this->registerHook('actionFrontControllerSetMedia') &&
-            $this->registerHook('displayAfterBodyOpeningTag') &&
-            $this->registerHook('displayBackOfficeHeader') &&
-            $this->registerHook('actionDispatcherBefore') &&
-            $this->registerHook('dashboardZoneTwo') &&
-            $this->registerHook('displayAdminProductsExtra') &&
-            $this->installPurchaseTracking();
+        return parent::install()
+            && $this->installStatsTab()
+            && $this->registerHook('displayFooterProduct')
+            && $this->registerHook('displayFooter')
+            && $this->registerHook('displayOrderConfirmation')
+            && $this->registerHook('actionFrontControllerSetMedia')
+            && $this->registerHook('displayAfterBodyOpeningTag')
+            && $this->registerHook('displayBackOfficeHeader')
+            && $this->registerHook('actionDispatcherBefore')
+            && $this->registerHook('dashboardZoneTwo')
+            && $this->registerHook('displayAdminProductsExtra')
+            && $this->installPurchaseTracking();
     }
 
     public function uninstall()
@@ -189,17 +189,17 @@ class Tec_matomo extends Module
          * If values have been submitted in the form, process.
          */
         $output = '';
-        $useSsl = (bool)Configuration::get('PS_SSL_ENABLED_EVERYWHERE') || (bool)Configuration::get('PS_SSL_ENABLED');
-        $shop_base_url = $this->context->link->getBaseLink((int)$this->context->shop->id, $useSsl);
+        $useSsl = (bool) Configuration::get('PS_SSL_ENABLED_EVERYWHERE') || (bool) Configuration::get('PS_SSL_ENABLED');
+        $shop_base_url = $this->context->link->getBaseLink((int) $this->context->shop->id, $useSsl);
 
-        if (((bool)Tools::isSubmit('submitTec_matomoModule')) == true) {
+        if (((bool) Tools::isSubmit('submitTec_matomoModule')) == true) {
             $output .= $this->postProcess();
         }
 
-        $this->smarty->assign(array(
+        $this->smarty->assign([
             'shop_base_url' => $shop_base_url,
             'mtm_stats_url' => $this->context->link->getAdminLink('AdminTecMatomoStats'),
-        ));
+        ]);
 
         $this->context->smarty->assign('module_dir', $this->_path);
         $this->context->controller->addJS($this->_path . 'views/js/back.js');
@@ -227,16 +227,16 @@ class Tec_matomo extends Module
         $helper->identifier = $this->identifier;
         $helper->submit_action = 'submitTec_matomoModule';
         $helper->currentIndex = $this->context->link->getAdminLink('AdminModules', false)
-            .'&configure='.$this->name.'&tab_module='.$this->tab.'&module_name='.$this->name;
+            . '&configure=' . $this->name . '&tab_module=' . $this->tab . '&module_name=' . $this->name;
         $helper->token = Tools::getAdminTokenLite('AdminModules');
 
-        $helper->tpl_vars = array(
+        $helper->tpl_vars = [
             'fields_value' => $this->getConfigFormValues(), /* Add values for your inputs */
             'languages' => $this->context->controller->getLanguages(),
             'id_language' => $this->context->language->id,
-        );
+        ];
 
-        return $helper->generateForm(array($this->getConfigForm()));
+        return $helper->generateForm([$this->getConfigForm()]);
     }
 
     /**
@@ -244,42 +244,42 @@ class Tec_matomo extends Module
      */
     protected function getConfigForm()
     {
-        return array(
-            'form' => array(
-                'legend' => array(
+        return [
+            'form' => [
+                'legend' => [
                     'title' => $this->l('Settings'),
-                    'icon'  => 'icon-cogs',
-                ),
-                'input' => array(
+                    'icon' => 'icon-cogs',
+                ],
+                'input' => [
                     // === BASE ===
-                    array(
+                    [
                         'type' => 'switch',
                         'label' => $this->l('Enable monitoring'),
                         'name' => 'TEC_MATOMO_ACTIVE',
                         'is_bool' => true,
                         'desc' => $this->l('Active monitoring of statistics with Matomo'),
-                        'values' => array(
-                            array('id'=>'active_on','value'=>true,'label'=>$this->l('Enabled')),
-                            array('id'=>'active_off','value'=>false,'label'=>$this->l('Disabled')),
-                        ),
-                    ),
-                    array(
+                        'values' => [
+                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                        ],
+                    ],
+                    [
                         'type' => 'text',
                         'label' => $this->l('Matomo URL'),
-                        'desc'  => $this->l('Enter Matomo URL, e.g. https://stat.example.net/ (MUST end with /)'),
-                        'name'  => 'TEC_MATOMO_URL',
-                    ),
-                    array(
+                        'desc' => $this->l('Enter Matomo URL, e.g. https://stat.example.net/ (MUST end with /)'),
+                        'name' => 'TEC_MATOMO_URL',
+                    ],
+                    [
                         'type' => 'text',
                         'label' => $this->l('Matomo SiteID'),
-                        'name'  => 'TEC_MATOMO_SITEID',
-                    ),
-                    array(
+                        'name' => 'TEC_MATOMO_SITEID',
+                    ],
+                    [
                         'type' => 'text',
                         'label' => $this->l('Matomo API Token'),
-                        'desc'  => $this->l('Optional: import and/or show data in PrestaShop back office'),
-                        'name'  => 'TEC_MATOMO_TOKEN',
-                    ),
+                        'desc' => $this->l('Optional: import and/or show data in PrestaShop back office'),
+                        'name' => 'TEC_MATOMO_TOKEN',
+                    ],
 
                     [
                         'type' => 'select',
@@ -310,52 +310,52 @@ class Tec_matomo extends Module
                     ],
 
                     // === FEATURES ===
-                    array(
+                    [
                         'type' => 'switch',
                         'label' => $this->l('Ecommerce tracking'),
-                        'name'  => 'TEC_MATOMO_ECOMMERCE',
+                        'name' => 'TEC_MATOMO_ECOMMERCE',
                         'is_bool' => true,
-                        'desc'  => $this->l('Track orders, carts and product impressions'),
-                        'values'=> array(
-                            array('id'=>'active_on','value'=>true,'label'=>$this->l('Enabled')),
-                            array('id'=>'active_off','value'=>false,'label'=>$this->l('Disabled')),
-                        ),
-                    ),
-                    array(
+                        'desc' => $this->l('Track orders, carts and product impressions'),
+                        'values' => [
+                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                        ],
+                    ],
+                    [
                         'type' => 'switch',
                         'label' => $this->l('UserID tracking'),
-                        'name'  => 'TEC_MATOMO_USERID',
+                        'name' => 'TEC_MATOMO_USERID',
                         'is_bool' => true,
-                        'desc'  => $this->l('Associate a persistent identifier (may require consent under GDPR)'),
-                        'values'=> array(
-                            array('id'=>'active_on','value'=>true,'label'=>$this->l('Enabled')),
-                            array('id'=>'active_off','value'=>false,'label'=>$this->l('Disabled')),
-                        ),
-                    ),
-                    array(
+                        'desc' => $this->l('Associate a persistent identifier (may require consent under GDPR)'),
+                        'values' => [
+                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                        ],
+                    ],
+                    [
                         'type' => 'switch',
                         'label' => $this->l('Track users with JavaScript disabled (noscript)'),
-                        'name'  => 'TEC_MATOMO_JS',
+                        'name' => 'TEC_MATOMO_JS',
                         'is_bool' => true,
-                        'desc'  => $this->l('Adds the noscript tracking pixel'),
-                        'values'=> array(
-                            array('id'=>'active_on','value'=>true,'label'=>$this->l('Enabled')),
-                            array('id'=>'active_off','value'=>false,'label'=>$this->l('Disabled')),
-                        ),
-                    ),
+                        'desc' => $this->l('Adds the noscript tracking pixel'),
+                        'values' => [
+                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                        ],
+                    ],
 
                     // === PRIVACY ===
-                    array(
-                        'type'  => 'radio',
+                    [
+                        'type' => 'radio',
                         'label' => $this->l('Privacy mode'),
-                        'name'  => 'TEC_MATOMO_PRIVACY_MODE',
-                        'desc'  => $this->l('Choose one: None (default), Cookieless, or Require consent'),
-                        'values'=> array(
-                            array('id'=>'privacy_none','value'=>'none','label'=>$this->l('None')),
-                            array('id'=>'privacy_cookieless','value'=>'cookieless','label'=>$this->l('Cookieless (disableCookies)')),
-                            array('id'=>'privacy_consent','value'=>'consent','label'=>$this->l('Require cookie consent')),
-                        ),
-                    ),
+                        'name' => 'TEC_MATOMO_PRIVACY_MODE',
+                        'desc' => $this->l('Choose one: None (default), Cookieless, or Require consent'),
+                        'values' => [
+                            ['id' => 'privacy_none', 'value' => 'none', 'label' => $this->l('None')],
+                            ['id' => 'privacy_cookieless', 'value' => 'cookieless', 'label' => $this->l('Cookieless (disableCookies)')],
+                            ['id' => 'privacy_consent', 'value' => 'consent', 'label' => $this->l('Require cookie consent')],
+                        ],
+                    ],
                     [
                         'type' => 'select',
                         'label' => $this->l('Consent manager integration'),
@@ -365,27 +365,27 @@ class Tec_matomo extends Module
                             'query' => [
                                 [
                                     'id' => 'disabled',
-                                    'name' => $this->l('Disabled')
+                                    'name' => $this->l('Disabled'),
                                 ],
                                 [
                                     'id' => 'lg',
-                                    'name' => $this->l('LG Cookies Law (Linea Grafica)')
+                                    'name' => $this->l('LG Cookies Law (Linea Grafica)'),
                                 ],
                                 [
                                     'id' => 'artcookie',
-                                    'name' => $this->l('Art Cookie Choices Pro')
+                                    'name' => $this->l('Art Cookie Choices Pro'),
                                 ],
                                 [
                                     'id' => 'iubenda',
-                                    'name' => $this->l('iubenda Cookie Solution')
+                                    'name' => $this->l('iubenda Cookie Solution'),
                                 ],
                                 [
                                     'id' => 'cookiebot',
-                                    'name' => $this->l('Cookiebot')
+                                    'name' => $this->l('Cookiebot'),
                                 ],
                                 [
                                     'id' => 'cookieyes',
-                                    'name' => $this->l('CookieYes')
+                                    'name' => $this->l('CookieYes'),
                                 ],
                             ],
                             'id' => 'id',
@@ -408,104 +408,104 @@ class Tec_matomo extends Module
                         'form_group_class' => 'tec-matomo-iubenda-purpose-row',
                         'desc' => $this->l('Numeric ID of the iubenda purpose used for Analytics consent. Default is 4.'),
                     ],
-                    array(
+                    [
                         'type' => 'switch',
                         'label' => $this->l('Secure cookie (HTTPS only)'),
-                        'name'  => 'TEC_MATOMO_SECURECOOKIE',
+                        'name' => 'TEC_MATOMO_SECURECOOKIE',
                         'is_bool' => true,
-                        'desc'  => $this->l('Use secure cookies when site runs on HTTPS'),
-                        'values'=> array(
-                            array('id'=>'active_on','value'=>true,'label'=>$this->l('Enabled')),
-                            array('id'=>'active_off','value'=>false,'label'=>$this->l('Disabled')),
-                        ),
-                    ),
+                        'desc' => $this->l('Use secure cookies when site runs on HTTPS'),
+                        'values' => [
+                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                        ],
+                    ],
 
                     // === SUBDOMAINS & CROSS-DOMAIN ===
-                    array(
+                    [
                         'type' => 'switch',
                         'label' => $this->l('Track visitors across all subdomains'),
-                        'name'  => 'TEC_MATOMO_SUBDOMAINS',
+                        'name' => 'TEC_MATOMO_SUBDOMAINS',
                         'is_bool' => true,
-                        'desc'  => $this->l('Will set cookie domain to the base domain'),
-                        'values'=> array(
-                            array('id'=>'active_on','value'=>true,'label'=>$this->l('Enabled')),
-                            array('id'=>'active_off','value'=>false,'label'=>$this->l('Disabled')),
-                        ),
-                    ),
-                    array(
+                        'desc' => $this->l('Will set cookie domain to the base domain'),
+                        'values' => [
+                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                        ],
+                    ],
+                    [
                         'type' => 'text',
                         'label' => $this->l('Base domain for cookies'),
-                        'name'  => 'TEC_MATOMO_BASEDOMAIN',
-                        'desc'  => $this->l('Example: .example.it (leading dot recommended)'),
-                    ),
-                    array(
+                        'name' => 'TEC_MATOMO_BASEDOMAIN',
+                        'desc' => $this->l('Example: .example.it (leading dot recommended)'),
+                    ],
+                    [
                         'type' => 'switch',
                         'label' => $this->l('Enable cross-domain linking'),
-                        'name'  => 'TEC_MATOMO_CROSSDOMAIN',
+                        'name' => 'TEC_MATOMO_CROSSDOMAIN',
                         'is_bool' => true,
-                        'desc'  => $this->l('Preserve visitor ID when navigating across your domains'),
-                        'values'=> array(
-                            array('id'=>'active_on','value'=>true,'label'=>$this->l('Enabled')),
-                            array('id'=>'active_off','value'=>false,'label'=>$this->l('Disabled')),
-                        ),
-                    ),
-                    array(
+                        'desc' => $this->l('Preserve visitor ID when navigating across your domains'),
+                        'values' => [
+                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                        ],
+                    ],
+                    [
                         'type' => 'text',
                         'label' => $this->l('Domains list for linking'),
-                        'name'  => 'TEC_MATOMO_CROSSDOMAIN_DOMAINS',
-                        'desc'  => $this->l('Comma-separated list, e.g. *.example.it,shop.example.it,*.other.it'),
-                    ),
-                    array(
+                        'name' => 'TEC_MATOMO_CROSSDOMAIN_DOMAINS',
+                        'desc' => $this->l('Comma-separated list, e.g. *.example.it,shop.example.it,*.other.it'),
+                    ],
+                    [
                         'type' => 'switch',
                         'label' => $this->l('Prepend domain to page title'),
-                        'name'  => 'TEC_MATOMO_TITLE_DOMAIN',
+                        'name' => 'TEC_MATOMO_TITLE_DOMAIN',
                         'is_bool' => true,
-                        'desc'  => $this->l('Use document.domain + "/" + document.title'),
-                        'values'=> array(
-                            array('id'=>'active_on','value'=>true,'label'=>$this->l('Enabled')),
-                            array('id'=>'active_off','value'=>false,'label'=>$this->l('Disabled')),
-                        ),
-                    ),
+                        'desc' => $this->l('Use document.domain + "/" + document.title'),
+                        'values' => [
+                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                        ],
+                    ],
 
                     // === CAMPAIGNS ===
-                    array(
+                    [
                         'type' => 'text',
                         'label' => $this->l('Extra campaign name key'),
-                        'name'  => 'TEC_MATOMO_CAMPAIGN_NAMEKEY',
-                        'desc'  => $this->l('Optional. Adds a custom campaign name parameter (besides utm_campaign/pk_campaign)'),
-                    ),
-                    array(
+                        'name' => 'TEC_MATOMO_CAMPAIGN_NAMEKEY',
+                        'desc' => $this->l('Optional. Adds a custom campaign name parameter (besides utm_campaign/pk_campaign)'),
+                    ],
+                    [
                         'type' => 'text',
                         'label' => $this->l('Extra campaign keyword key'),
-                        'name'  => 'TEC_MATOMO_CAMPAIGN_TERMKEY',
-                        'desc'  => $this->l('Optional. Adds a custom campaign term/keyword parameter'),
-                    ),
+                        'name' => 'TEC_MATOMO_CAMPAIGN_TERMKEY',
+                        'desc' => $this->l('Optional. Adds a custom campaign term/keyword parameter'),
+                    ],
 
                     // === ENGAGEMENT ===
-                    array(
+                    [
                         'type' => 'switch',
                         'label' => $this->l('Enable Heartbeat timer'),
-                        'name'  => 'TEC_MATOMO_HEARTBEAT_ENABLE',
+                        'name' => 'TEC_MATOMO_HEARTBEAT_ENABLE',
                         'is_bool' => true,
-                        'desc'  => $this->l('Improves “time on page” accuracy'),
-                        'values'=> array(
-                            array('id'=>'active_on','value'=>true,'label'=>$this->l('Enabled')),
-                            array('id'=>'active_off','value'=>false,'label'=>$this->l('Disabled')),
-                        ),
-                    ),
-                    array(
+                        'desc' => $this->l('Improves “time on page” accuracy'),
+                        'values' => [
+                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                        ],
+                    ],
+                    [
                         'type' => 'text',
                         'label' => $this->l('Heartbeat interval (seconds)'),
-                        'name'  => 'TEC_MATOMO_HEARTBEAT_SEC',
-                        'desc'  => $this->l('Minimum 5 seconds (recommended 10–30)'),
-                    ),
+                        'name' => 'TEC_MATOMO_HEARTBEAT_SEC',
+                        'desc' => $this->l('Minimum 5 seconds (recommended 10–30)'),
+                    ],
 
                     // === (RIMOSSO) DoNotTrack ===
                     // Campo DNT rimosso perché non più consigliato da Matomo
-                ),
-                'submit' => array('title' => $this->l('Save')),
-            ),
-        );
+                ],
+                'submit' => ['title' => $this->l('Save')],
+            ],
+        ];
     }
 
     /**
@@ -513,46 +513,46 @@ class Tec_matomo extends Module
      */
     protected function getConfigFormValues()
     {
-        return array(
+        return [
             // BASE
-            'TEC_MATOMO_ACTIVE'   => Tools::getValue('TEC_MATOMO_ACTIVE', Configuration::get('TEC_MATOMO_ACTIVE')),
-            'TEC_MATOMO_URL'      => Tools::getValue('TEC_MATOMO_URL', Configuration::get('TEC_MATOMO_URL')),
-            'TEC_MATOMO_SITEID'   => Tools::getValue('TEC_MATOMO_SITEID', Configuration::get('TEC_MATOMO_SITEID')),
-            'TEC_MATOMO_TOKEN'    => Tools::getValue('TEC_MATOMO_TOKEN', Configuration::get('TEC_MATOMO_TOKEN')),
+            'TEC_MATOMO_ACTIVE' => Tools::getValue('TEC_MATOMO_ACTIVE', Configuration::get('TEC_MATOMO_ACTIVE')),
+            'TEC_MATOMO_URL' => Tools::getValue('TEC_MATOMO_URL', Configuration::get('TEC_MATOMO_URL')),
+            'TEC_MATOMO_SITEID' => Tools::getValue('TEC_MATOMO_SITEID', Configuration::get('TEC_MATOMO_SITEID')),
+            'TEC_MATOMO_TOKEN' => Tools::getValue('TEC_MATOMO_TOKEN', Configuration::get('TEC_MATOMO_TOKEN')),
 
             'TEC_MATOMO_PURCHASE_STATES[]' => $this->qualifyingPurchaseStates((int) $this->context->shop->id),
             'TEC_MATOMO_PURCHASE_SERVER' => (int) $this->purchaseConfiguration('TEC_MATOMO_PURCHASE_SERVER', (int) $this->context->shop->id),
             'TEC_MATOMO_PURCHASE_TOKEN' => $this->maskedPurchaseToken((int) $this->context->shop->id),
 
             // FEATURES
-            'TEC_MATOMO_ECOMMERCE'=> Tools::getValue('TEC_MATOMO_ECOMMERCE', Configuration::get('TEC_MATOMO_ECOMMERCE')),
-            'TEC_MATOMO_USERID'   => Tools::getValue('TEC_MATOMO_USERID', Configuration::get('TEC_MATOMO_USERID')),
-            'TEC_MATOMO_JS'       => Tools::getValue('TEC_MATOMO_JS', Configuration::get('TEC_MATOMO_JS')),
+            'TEC_MATOMO_ECOMMERCE' => Tools::getValue('TEC_MATOMO_ECOMMERCE', Configuration::get('TEC_MATOMO_ECOMMERCE')),
+            'TEC_MATOMO_USERID' => Tools::getValue('TEC_MATOMO_USERID', Configuration::get('TEC_MATOMO_USERID')),
+            'TEC_MATOMO_JS' => Tools::getValue('TEC_MATOMO_JS', Configuration::get('TEC_MATOMO_JS')),
 
             // PRIVACY
             'TEC_MATOMO_PRIVACY_MODE' => Tools::getValue('TEC_MATOMO_PRIVACY_MODE', Configuration::get('TEC_MATOMO_PRIVACY_MODE')),
             'TEC_MATOMO_SECURECOOKIE' => Tools::getValue('TEC_MATOMO_SECURECOOKIE', Configuration::get('TEC_MATOMO_SECURECOOKIE')),
 
             // SUBDOMAINS & CROSS-DOMAIN
-            'TEC_MATOMO_SUBDOMAINS'        => Tools::getValue('TEC_MATOMO_SUBDOMAINS', Configuration::get('TEC_MATOMO_SUBDOMAINS')),
-            'TEC_MATOMO_BASEDOMAIN'        => Tools::getValue('TEC_MATOMO_BASEDOMAIN', Configuration::get('TEC_MATOMO_BASEDOMAIN')),
-            'TEC_MATOMO_CROSSDOMAIN'       => Tools::getValue('TEC_MATOMO_CROSSDOMAIN', Configuration::get('TEC_MATOMO_CROSSDOMAIN')),
+            'TEC_MATOMO_SUBDOMAINS' => Tools::getValue('TEC_MATOMO_SUBDOMAINS', Configuration::get('TEC_MATOMO_SUBDOMAINS')),
+            'TEC_MATOMO_BASEDOMAIN' => Tools::getValue('TEC_MATOMO_BASEDOMAIN', Configuration::get('TEC_MATOMO_BASEDOMAIN')),
+            'TEC_MATOMO_CROSSDOMAIN' => Tools::getValue('TEC_MATOMO_CROSSDOMAIN', Configuration::get('TEC_MATOMO_CROSSDOMAIN')),
             'TEC_MATOMO_CROSSDOMAIN_DOMAINS' => Tools::getValue('TEC_MATOMO_CROSSDOMAIN_DOMAINS', Configuration::get('TEC_MATOMO_CROSSDOMAIN_DOMAINS')),
-            'TEC_MATOMO_TITLE_DOMAIN'      => Tools::getValue('TEC_MATOMO_TITLE_DOMAIN', Configuration::get('TEC_MATOMO_TITLE_DOMAIN')),
+            'TEC_MATOMO_TITLE_DOMAIN' => Tools::getValue('TEC_MATOMO_TITLE_DOMAIN', Configuration::get('TEC_MATOMO_TITLE_DOMAIN')),
 
             // CAMPAIGNS
-            'TEC_MATOMO_CAMPAIGN_NAMEKEY'  => Tools::getValue('TEC_MATOMO_CAMPAIGN_NAMEKEY', Configuration::get('TEC_MATOMO_CAMPAIGN_NAMEKEY')),
-            'TEC_MATOMO_CAMPAIGN_TERMKEY'  => Tools::getValue('TEC_MATOMO_CAMPAIGN_TERMKEY', Configuration::get('TEC_MATOMO_CAMPAIGN_TERMKEY')),
+            'TEC_MATOMO_CAMPAIGN_NAMEKEY' => Tools::getValue('TEC_MATOMO_CAMPAIGN_NAMEKEY', Configuration::get('TEC_MATOMO_CAMPAIGN_NAMEKEY')),
+            'TEC_MATOMO_CAMPAIGN_TERMKEY' => Tools::getValue('TEC_MATOMO_CAMPAIGN_TERMKEY', Configuration::get('TEC_MATOMO_CAMPAIGN_TERMKEY')),
 
             // ENGAGEMENT
-            'TEC_MATOMO_HEARTBEAT_ENABLE'  => Tools::getValue('TEC_MATOMO_HEARTBEAT_ENABLE', Configuration::get('TEC_MATOMO_HEARTBEAT_ENABLE')),
-            'TEC_MATOMO_HEARTBEAT_SEC'     => Tools::getValue('TEC_MATOMO_HEARTBEAT_SEC', Configuration::get('TEC_MATOMO_HEARTBEAT_SEC')),
+            'TEC_MATOMO_HEARTBEAT_ENABLE' => Tools::getValue('TEC_MATOMO_HEARTBEAT_ENABLE', Configuration::get('TEC_MATOMO_HEARTBEAT_ENABLE')),
+            'TEC_MATOMO_HEARTBEAT_SEC' => Tools::getValue('TEC_MATOMO_HEARTBEAT_SEC', Configuration::get('TEC_MATOMO_HEARTBEAT_SEC')),
 
             // LEGAL/GDPR
             'TEC_MATOMO_CONSENT_MANAGER' => Tools::getValue('TEC_MATOMO_CONSENT_MANAGER', $this->getConsentManagerMode()),
-            'TEC_MATOMO_LG_PURPOSE' => (int) Tools::getValue('TEC_MATOMO_LG_PURPOSE', (int)Configuration::get('TEC_MATOMO_LG_PURPOSE')),
-            'TEC_MATOMO_IUBENDA_PURPOSE' => (int) Tools::getValue('TEC_MATOMO_IUBENDA_PURPOSE', (int)Configuration::get('TEC_MATOMO_IUBENDA_PURPOSE')),
-        );
+            'TEC_MATOMO_LG_PURPOSE' => (int) Tools::getValue('TEC_MATOMO_LG_PURPOSE', (int) Configuration::get('TEC_MATOMO_LG_PURPOSE')),
+            'TEC_MATOMO_IUBENDA_PURPOSE' => (int) Tools::getValue('TEC_MATOMO_IUBENDA_PURPOSE', (int) Configuration::get('TEC_MATOMO_IUBENDA_PURPOSE')),
+        ];
     }
 
     public function usesCookieChoices()
@@ -586,7 +586,7 @@ class Tec_matomo extends Module
     protected function postProcess()
     {
         $output = '';
-        $this->_errors = array();
+        $this->_errors = [];
 
         // Leggo i valori già “merge-ati” con Configuration
         $form_values = $this->getConfigFormValues();
@@ -597,7 +597,7 @@ class Tec_matomo extends Module
         }
 
         // Enum privacy consentiti
-        $allowedPrivacy = array('none', 'cookieless', 'consent');
+        $allowedPrivacy = ['none', 'cookieless', 'consent'];
         $allowedConsentManagers = ['disabled', 'lg', 'artcookie', 'iubenda', 'cookiebot', 'cookieyes'];
 
         foreach (array_keys($form_values) as $key) {
@@ -613,14 +613,13 @@ class Tec_matomo extends Module
                     Configuration::updateValue($key, $purchaseSettings['token']);
                     break;
 
-
                 case 'TEC_MATOMO_CODE':
                     // se lo usi in futuro come campo libero
                     Configuration::updateValue($key, Tools::getValue($key), true);
                     break;
 
                 case 'TEC_MATOMO_URL':
-                    $url = trim((string)Tools::getValue($key));
+                    $url = trim((string) Tools::getValue($key));
                     if (substr($url, -1) !== '/') {
                         $url .= '/';
                     }
@@ -632,7 +631,7 @@ class Tec_matomo extends Module
                     break;
 
                 case 'TEC_MATOMO_SITEID':
-                    $idSite = (int)Tools::getValue($key);
+                    $idSite = (int) Tools::getValue($key);
                     if ($idSite < 1) {
                         $this->_errors[] = sprintf('%s %s', $idSite, $this->l('is not a valid ID'));
                     } else {
@@ -642,12 +641,12 @@ class Tec_matomo extends Module
 
                 case 'TEC_MATOMO_TOKEN':
                     // opzionale: nessuna validazione forte
-                    Configuration::updateValue($key, (string)Tools::getValue($key));
+                    Configuration::updateValue($key, (string) Tools::getValue($key));
                     break;
 
-                // --- PRIVACY MODE (enum) ---
+                    // --- PRIVACY MODE (enum) ---
                 case 'TEC_MATOMO_PRIVACY_MODE':
-                    $mode = (string)Tools::getValue($key, 'none');
+                    $mode = (string) Tools::getValue($key, 'none');
                     if (!in_array($mode, $allowedPrivacy, true)) {
                         $mode = 'none';
                     }
@@ -664,7 +663,7 @@ class Tec_matomo extends Module
                     Configuration::updateValue('TEC_MATOMO_ARTCOOKIE_ENABLE', $manager === 'artcookie' ? 1 : 0);
                     break;
 
-                // --- BOOLEANS (switch/radio) ---
+                    // --- BOOLEANS (switch/radio) ---
                 case 'TEC_MATOMO_ACTIVE':
                 case 'TEC_MATOMO_ECOMMERCE':
                 case 'TEC_MATOMO_USERID':
@@ -675,12 +674,12 @@ class Tec_matomo extends Module
                 case 'TEC_MATOMO_TITLE_DOMAIN':
                 case 'TEC_MATOMO_HEARTBEAT_ENABLE':
                 case 'TEC_MATOMO_ARTCOOKIE_ENABLE':
-                    Configuration::updateValue($key, (int)(bool)Tools::getValue($key));
+                    Configuration::updateValue($key, (int) (bool) Tools::getValue($key));
                     break;
 
-                // --- BASE DOMAIN (per sottodomini) ---
+                    // --- BASE DOMAIN (per sottodomini) ---
                 case 'TEC_MATOMO_BASEDOMAIN':
-                    $base = trim((string)Tools::getValue($key));
+                    $base = trim((string) Tools::getValue($key));
                     if ($base !== '') {
                         // rimuovo eventuale protocollo/path accidentalmente inseriti
                         $base = preg_replace('#^https?://#i', '', $base);
@@ -698,9 +697,9 @@ class Tec_matomo extends Module
                     Configuration::updateValue($key, $base);
                     break;
 
-                // --- DOMINI CROSS-DOMAIN (CSV) ---
+                    // --- DOMINI CROSS-DOMAIN (CSV) ---
                 case 'TEC_MATOMO_CROSSDOMAIN_DOMAINS':
-                    $raw = (string)Tools::getValue($key);
+                    $raw = (string) Tools::getValue($key);
                     if (trim($raw) === '') {
                         Configuration::updateValue($key, '');
                         break;
@@ -709,7 +708,7 @@ class Tec_matomo extends Module
                         return $v !== '';
                     });
                     // normalizzo: niente protocollo, niente slash finali
-                    $norm = array();
+                    $norm = [];
                     foreach ($parts as $p) {
                         $p = preg_replace('#^https?://#i', '', $p);
                         $p = rtrim($p, '/');
@@ -725,10 +724,10 @@ class Tec_matomo extends Module
                     Configuration::updateValue($key, implode(',', $norm));
                     break;
 
-                // --- CHIAVI CAMPAGNA PERSONALIZZATE ---
+                    // --- CHIAVI CAMPAGNA PERSONALIZZATE ---
                 case 'TEC_MATOMO_CAMPAIGN_NAMEKEY':
                 case 'TEC_MATOMO_CAMPAIGN_TERMKEY':
-                    $v = trim((string)Tools::getValue($key));
+                    $v = trim((string) Tools::getValue($key));
                     if ($v !== '' && !preg_match('/^[A-Za-z0-9_\-]+$/', $v)) {
                         $this->_errors[] = sprintf('%s %s', $v, $this->l('contains invalid characters (allowed: A–Z, a–z, 0–9, _ , -)'));
                         // except empty for safety
@@ -737,9 +736,9 @@ class Tec_matomo extends Module
                     Configuration::updateValue($key, $v);
                     break;
 
-                // --- HEARTBEAT SEC ---
+                    // --- HEARTBEAT SEC ---
                 case 'TEC_MATOMO_HEARTBEAT_SEC':
-                    $sec = (int)Tools::getValue($key);
+                    $sec = (int) Tools::getValue($key);
                     if ($sec && $sec < 5) {
                         $this->_errors[] = $this->l('Heartbeat interval must be ≥ 5 seconds; value adjusted to 5.');
                         $sec = 5;
@@ -752,22 +751,26 @@ class Tec_matomo extends Module
                     break;
 
                 case 'TEC_MATOMO_LG_ENABLE':
-                    Configuration::updateValue($key, (int)(bool)Tools::getValue($key));
+                    Configuration::updateValue($key, (int) (bool) Tools::getValue($key));
                     break;
 
                 case 'TEC_MATOMO_LG_PURPOSE':
                     $p = (int) Tools::getValue($key);
-                    if ($p <= 0) { $p = 3; }
+                    if ($p <= 0) {
+                        $p = 3;
+                    }
                     Configuration::updateValue($key, $p);
                     break;
 
                 case 'TEC_MATOMO_IUBENDA_PURPOSE':
                     $p = (int) Tools::getValue($key);
-                    if ($p <= 0) { $p = 4; }
+                    if ($p <= 0) {
+                        $p = 4;
+                    }
                     Configuration::updateValue($key, $p);
                     break;
 
-                // generic fallback (for future fields)
+                    // generic fallback (for future fields)
                 default:
                     Configuration::updateValue($key, Tools::getValue($key));
                     break;
@@ -787,7 +790,7 @@ class Tec_matomo extends Module
     public function hookActionFrontControllerSetMedia($params)
     {
 
-        if ((int)Configuration::get('TEC_MATOMO_ACTIVE') !== 1) {
+        if ((int) Configuration::get('TEC_MATOMO_ACTIVE') !== 1) {
             return;
         }
 
@@ -798,18 +801,20 @@ class Tec_matomo extends Module
 
         if ($consentManager === 'lg') {
             $purpose = (int) Configuration::get('TEC_MATOMO_LG_PURPOSE');
-            if ($purpose <= 0) { $purpose = 3; }
+            if ($purpose <= 0) {
+                $purpose = 3;
+            }
 
             // Variabile JS globale con l'ID dello scopo
             Media::addJsDef(['matomoLgPurpose' => $purpose]);
 
             // JS del bridge (può stare in head con defer)
             $this->context->controller->registerJavascript(
-                'module-'.$this->name.'-lg-bridge',
-                $this->_path.'views/js/matomo-lg-bridge.js',
+                'module-' . $this->name . '-lg-bridge',
+                $this->_path . 'views/js/matomo-lg-bridge.js',
                 [
-                    'position'   => 'head',
-                    'priority'   => 40,
+                    'position' => 'head',
+                    'priority' => 40,
                     'attributes' => 'defer', // ok tenere defer qui
                 ]
             );
@@ -817,7 +822,9 @@ class Tec_matomo extends Module
 
         if ($consentManager === 'iubenda') {
             $purpose = (int) Configuration::get('TEC_MATOMO_IUBENDA_PURPOSE');
-            if ($purpose <= 0) { $purpose = 4; }
+            if ($purpose <= 0) {
+                $purpose = 4;
+            }
 
             Media::addJsDef(['matomoIubendaPurpose' => $purpose]);
 
@@ -1753,33 +1760,33 @@ class Tec_matomo extends Module
     public function hookDisplayAfterBodyOpeningTag()
     {
         // base
-        $active      = (int)Configuration::get('TEC_MATOMO_ACTIVE');
-        $matomoId    = (int)Configuration::get('TEC_MATOMO_SITEID');
-        $matomoUrl   = (string)Configuration::get('TEC_MATOMO_URL');
+        $active = (int) Configuration::get('TEC_MATOMO_ACTIVE');
+        $matomoId = (int) Configuration::get('TEC_MATOMO_SITEID');
+        $matomoUrl = (string) Configuration::get('TEC_MATOMO_URL');
 
         // feature flags
-        $trackEcom   = (int)Configuration::get('TEC_MATOMO_ECOMMERCE');
-        $useUserId   = (int)Configuration::get('TEC_MATOMO_USERID');
-        $addNoscript = (int)Configuration::get('TEC_MATOMO_JS');
+        $trackEcom = (int) Configuration::get('TEC_MATOMO_ECOMMERCE');
+        $useUserId = (int) Configuration::get('TEC_MATOMO_USERID');
+        $addNoscript = (int) Configuration::get('TEC_MATOMO_JS');
 
         // privacy
-        $privacyMode   = (string)Configuration::get('TEC_MATOMO_PRIVACY_MODE'); // none|cookieless|consent
-        $secureCookie  = (int)Configuration::get('TEC_MATOMO_SECURECOOKIE');
+        $privacyMode = (string) Configuration::get('TEC_MATOMO_PRIVACY_MODE'); // none|cookieless|consent
+        $secureCookie = (int) Configuration::get('TEC_MATOMO_SECURECOOKIE');
 
         // subdomain / cross-domain
-        $useSubdomains   = (int)Configuration::get('TEC_MATOMO_SUBDOMAINS');
-        $baseDomain      = (string)Configuration::get('TEC_MATOMO_BASEDOMAIN'); // es. .example.it
-        $useCrossDomain  = (int)Configuration::get('TEC_MATOMO_CROSSDOMAIN');
-        $crossCsv        = (string)Configuration::get('TEC_MATOMO_CROSSDOMAIN_DOMAINS');
-        $prependTitleDom = (int)Configuration::get('TEC_MATOMO_TITLE_DOMAIN');
+        $useSubdomains = (int) Configuration::get('TEC_MATOMO_SUBDOMAINS');
+        $baseDomain = (string) Configuration::get('TEC_MATOMO_BASEDOMAIN'); // es. .example.it
+        $useCrossDomain = (int) Configuration::get('TEC_MATOMO_CROSSDOMAIN');
+        $crossCsv = (string) Configuration::get('TEC_MATOMO_CROSSDOMAIN_DOMAINS');
+        $prependTitleDom = (int) Configuration::get('TEC_MATOMO_TITLE_DOMAIN');
 
         // campaigns
-        $campNameKey = (string)Configuration::get('TEC_MATOMO_CAMPAIGN_NAMEKEY');
-        $campTermKey = (string)Configuration::get('TEC_MATOMO_CAMPAIGN_TERMKEY');
+        $campNameKey = (string) Configuration::get('TEC_MATOMO_CAMPAIGN_NAMEKEY');
+        $campTermKey = (string) Configuration::get('TEC_MATOMO_CAMPAIGN_TERMKEY');
 
         // engagement
-        $hbEnable   = (int)Configuration::get('TEC_MATOMO_HEARTBEAT_ENABLE');
-        $hbSeconds  = (int)Configuration::get('TEC_MATOMO_HEARTBEAT_SEC');
+        $hbEnable = (int) Configuration::get('TEC_MATOMO_HEARTBEAT_ENABLE');
+        $hbSeconds = (int) Configuration::get('TEC_MATOMO_HEARTBEAT_SEC');
 
         $consentManager = $this->getConsentManagerMode();
         $lgEnable = $consentManager === 'lg' ? 1 : 0;
@@ -1798,57 +1805,59 @@ class Tec_matomo extends Module
         // userid dal cliente loggato
         $idCustomer = null;
         if (isset($this->context->customer) && $this->context->customer->isLogged()) {
-            $idCustomer = (int)$this->context->customer->id;
+            $idCustomer = (int) $this->context->customer->id;
         }
 
         // normalizzo la lista domini cross-domain per il template (array)
-        $crossDomains = array();
+        $crossDomains = [];
         if ($crossCsv !== '') {
             $parts = array_map('trim', explode(',', $crossCsv));
             $crossDomains = array_values(array_filter($parts, function ($v) { return $v !== ''; }));
         }
 
         $controller = $this->context->controller;
-        $ctrlName   = isset($controller->php_self) ? $controller->php_self : '';
-        $ctrlQuery  = Tools::getValue('controller', '');
-        $isProduct  = (($ctrlName === 'product') || ($ctrlQuery === 'product')) ? 1 : 0;
+        $ctrlName = isset($controller->php_self) ? $controller->php_self : '';
+        $ctrlQuery = Tools::getValue('controller', '');
+        $isProduct = (($ctrlName === 'product') || ($ctrlQuery === 'product')) ? 1 : 0;
 
         $mtmProduct = null; // struttura dati da passare a Smarty
         if ($isProduct && $trackEcom === 1) {
-            $idProduct = (int)Tools::getValue('id_product');
+            $idProduct = (int) Tools::getValue('id_product');
             if ($idProduct > 0) {
-                $idAttr  = (int)Tools::getValue('id_product_attribute');
-                $idLang  = (int)$this->context->language->id;
+                $idAttr = (int) Tools::getValue('id_product_attribute');
+                $idLang = (int) $this->context->language->id;
                 $product = new Product($idProduct, false, $idLang);
                 if (Validate::isLoadedObject($product)) {
-                    $sku  = (string)$idProduct . ($idAttr > 0 ? ('v'.$idAttr) : '');
-                    $name = (string)$product->name;
+                    $sku = (string) $idProduct . ($idAttr > 0 ? ('v' . $idAttr) : '');
+                    $name = (string) $product->name;
 
                     // categorie (max 5 livelli; es: padre + default)
                     $cats = [];
-                    if ((int)$product->id_category_default > 0) {
-                        $cat = new Category((int)$product->id_category_default, $idLang);
+                    if ((int) $product->id_category_default > 0) {
+                        $cat = new Category((int) $product->id_category_default, $idLang);
                         if (Validate::isLoadedObject($cat)) {
-                            if ((int)$cat->id_parent > 1) {
-                                $parent = new Category((int)$cat->id_parent, $idLang);
+                            if ((int) $cat->id_parent > 1) {
+                                $parent = new Category((int) $cat->id_parent, $idLang);
                                 if (Validate::isLoadedObject($parent)) {
-                                    $cats[] = (string)$parent->name;
+                                    $cats[] = (string) $parent->name;
                                 }
                             }
-                            $cats[] = (string)$cat->name;
+                            $cats[] = (string) $cat->name;
                         }
                     }
-                    if (empty($cats)) { $cats = [$this->l('Not detected')]; }
+                    if (empty($cats)) {
+                        $cats = [$this->l('Not detected')];
+                    }
                     $cats = array_slice($cats, 0, 5);
 
                     // prezzo con IVA, 2 decimali
-                    $price = (float)Product::getPriceStatic($idProduct, true, $idAttr);
-                    $price = (float)Tools::ps_round($price, 2);
+                    $price = (float) Product::getPriceStatic($idProduct, true, $idAttr);
+                    $price = (float) Tools::ps_round($price, 2);
 
                     $mtmProduct = [
-                        'sku'   => $sku,
-                        'name'  => $name,
-                        'cats'  => $cats,
+                        'sku' => $sku,
+                        'name' => $name,
+                        'cats' => $cats,
                         'price' => $price,
                     ];
                 }
@@ -1856,48 +1865,48 @@ class Tec_matomo extends Module
         }
 
         // assegno al template
-        $this->smarty->assign(array(
+        $this->smarty->assign([
             // base
-            'matomo_id'  => $matomoId,
+            'matomo_id' => $matomoId,
             'matomo_url' => $matomoUrl,
 
             // feature flags
             'matomo_ecommerce' => $trackEcom,
-            'matomo_userid'    => $useUserId,
-            'matomo_js'        => $addNoscript,
+            'matomo_userid' => $useUserId,
+            'matomo_js' => $addNoscript,
 
             // privacy
             'matomo_privacy_mode' => $privacyMode,     // none|cookieless|consent
             'matomo_securecookie' => $secureCookie,    // 0|1
-            'matomo_lg_enable'   => $lgEnable,        // 0|1
+            'matomo_lg_enable' => $lgEnable,        // 0|1
             'matomo_artcookie_enable' => $artCookieEnable,
             'matomo_iubenda_enable' => $iubendaEnable,
             'matomo_cookiebot_enable' => $cookiebotEnable,
             'matomo_cookieyes_enable' => $cookieyesEnable,
 
             // sub/cross domain
-            'matomo_subdomains'        => $useSubdomains,
-            'matomo_basedomain'        => $baseDomain,
-            'matomo_crossdomain'       => $useCrossDomain,
-            'matomo_crossdomain_list'  => $crossDomains, // ARRAY
-            'matomo_title_domain'      => $prependTitleDom,
+            'matomo_subdomains' => $useSubdomains,
+            'matomo_basedomain' => $baseDomain,
+            'matomo_crossdomain' => $useCrossDomain,
+            'matomo_crossdomain_list' => $crossDomains, // ARRAY
+            'matomo_title_domain' => $prependTitleDom,
 
             // campaign keys
-            'matomo_campaign_namekey'  => $campNameKey,
-            'matomo_campaign_termkey'  => $campTermKey,
+            'matomo_campaign_namekey' => $campNameKey,
+            'matomo_campaign_termkey' => $campTermKey,
 
             // engagement
-            'matomo_heartbeat_enable'  => $hbEnable,
-            'matomo_heartbeat_sec'     => $hbSeconds,
+            'matomo_heartbeat_enable' => $hbEnable,
+            'matomo_heartbeat_sec' => $hbSeconds,
 
             // prodotto
-            'matomo_is_product' => (int)$isProduct,
-            'mtm_product'       => $mtmProduct,
+            'matomo_is_product' => (int) $isProduct,
+            'mtm_product' => $mtmProduct,
 
             // userid effettivo
             'motomo_customer' => $idCustomer,
 
-        ));
+        ]);
 
         if ($active === 1 && $matomoUrl !== '' && $matomoId > 0) {
             return $this->display(__FILE__, 'jstracking.tpl');
@@ -1970,12 +1979,11 @@ class Tec_matomo extends Module
         return '';
     }
 
-
     public function hookDisplayFooter()
     {
         $active = Configuration::get('TEC_MATOMO_ACTIVE');
         $ecommerce = Configuration::get('TEC_MATOMO_ECOMMERCE');
-        if ($active == 1 && $ecommerce ==1) {
+        if ($active == 1 && $ecommerce == 1) {
             $this->smarty->assign('matomo_cookiechoices', $this->getConsentManagerMode() === 'artcookie');
 
             return $this->display(__FILE__, 'matomo_jscart.tpl');
@@ -1983,5 +1991,4 @@ class Tec_matomo extends Module
 
         return '';
     }
-
 }

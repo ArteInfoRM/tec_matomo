@@ -138,6 +138,7 @@ class TecMatomoPurchaseRepository
             . 'next_attempt=DATE_ADD(UTC_TIMESTAMP(),INTERVAL ' . (int) $delay . ' SECOND) WHERE id_purchase=' . (int) $id
             . ' AND id_shop=' . (int) $shop . ' AND lease=' . $this->database->quote($lease));
     }
+
     /** Explicit operator retry never resets purchases already acknowledged by Matomo. */
     public function retryFailed($shop)
     {
@@ -160,5 +161,4 @@ class TecMatomoPurchaseRepository
 
         return $counts;
     }
-
 }
