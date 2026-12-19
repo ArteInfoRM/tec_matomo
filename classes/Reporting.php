@@ -19,7 +19,7 @@ trait TecMatomoReporting
     public function installReportingSettings()
     {
         foreach (['TEC_MATOMO_API_METHOD' => 'POST', 'TEC_MATOMO_CACHE_TTL' => '0'] as $key => $default) {
-            if (Configuration::getGlobalValue($key) === false && !Configuration::updateGlobalValue($key, $default)) {
+            if (!Configuration::hasKey($key, null, 0, 0) && !Configuration::updateGlobalValue($key, $default)) {
                 return false;
             }
         }
@@ -141,11 +141,13 @@ trait TecMatomoReporting
             'format' => 'JSON',
         ] + $extraParams;
         $ttl = $bypass ? 0 : (int) $settings['TEC_MATOMO_CACHE_TTL'] * 60;
+        $cache = null;
         $item = null;
         if ($ttl > 0 && class_exists(FilesystemAdapter::class)) {
             try {
                 $cache = new FilesystemAdapter('tec_matomo', $ttl, _PS_CACHE_DIR_);
-                $key = hash_hmac('sha256', serialize([(int) $this->context->shop->id, $settings, $params]), _COOKIE_KEY_);
+                $identity = http_build_query([(int) $this->context->shop->id, $settings, $params], '', '&');
+                $key = hash_hmac('sha256', $identity, _COOKIE_KEY_);
                 $item = $cache->getItem($key);
                 if ($item->isHit()) {
                     return $item->get();
@@ -156,7 +158,7 @@ trait TecMatomoReporting
         }
 
         $report = $this->requestReport($settings, $params);
-        if ($item !== null && !isset($report['error'])) {
+        if ($cache !== null && $item !== null && !isset($report['error'])) {
             try {
                 $cache->save($item->set($report)->expiresAfter($ttl));
                 // Remove expired entries for past dates and product segments.

@@ -46,9 +46,9 @@ class Configuration
         return isset(self::$values[$key]) ? self::$values[$key] : false;
     }
 
-    public static function getGlobalValue($key)
+    public static function hasKey($key, $language, $group, $shop)
     {
-        return self::get($key);
+        return isset(self::$values[$key]);
     }
 
     public static function updateGlobalValue($key, $value)
