@@ -152,6 +152,15 @@
 <li>Configure your Matomo instance URL and Site ID.</li>
 <li>(Optional) Add your API Token to display dashboard statistics, product metrics, and exports directly in the PrestaShop back office.</li>
 </ol>
+<h2>Reporting API configuration</h2>
+<p>In the module settings, enter the final HTTPS URL of your Matomo installation, its site ID and a reporting token with read access. Save the settings, then select <strong>Test API connection</strong>. The test requests today&#039;s visits directly, even when statistics caching is enabled. A report with zero visits is valid.</p>
+<ul>
+<li><strong>POST (recommended)</strong> sends the token in the request body. New installations and upgrades default to POST. Existing tokens are preserved.</li>
+<li><strong>GET (legacy)</strong> sends the token in the URL. Servers and proxies may record it in access logs. Select this only if your installation requires GET and the token permits it. The module never retries a failed POST as GET.</li>
+<li>The form shows only the final four token characters. Keep the mask or leave the field blank to retain the token. To clear it, enable <strong>Remove saved reporting token on save</strong>. When changing the endpoint, re-enter credentials for that endpoint.</li>
+<li><strong>Statistics cache</strong> defaults to <strong>Disabled</strong>. Choose 5, 15, 30 or 60 minutes to reuse successful reports for dashboards, exports and product statistics. Entries are isolated by shop, endpoint, site ID, method, credentials and report parameters. Failed requests are never cached.</li>
+</ul>
+<p>The reporting method has no effect on browser tracking or server purchase delivery. For a timeout, check connectivity from the shop server. For HTTP 401, verify the token and whether it requires POST. For HTTP 403, check permissions and firewall rules.</p>
 <h2>Back-office statistics</h2>
 <p>The Matomo API token enables a dedicated statistics page in the PrestaShop back office. The page includes ecommerce KPIs, visits, revenue by channel, top countries by revenue, top products by revenue, and top categories by revenue.</p>
 <p>The statistics page supports manual date ranges, quick presets for month, year, day -1, month -1, and year -1, plus CSV, JSON, and XML export for the currently selected dataset.</p>

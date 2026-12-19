@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),  
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-19
+
+- Default reporting requests to HTTPS POST and offer explicit legacy GET with a URL logging warning.
+- Mask the reporting token and support deliberate replacement or removal. Preserve existing credentials on upgrade.
+- Add a connection test for saved settings and distinguish DNS, connection, timeout, TLS, HTTP and report errors.
+- Optionally cache successful reports by shop and request for 5, 15, 30 or 60 minutes. Caching is disabled by default.
+
 ## [1.3.2] - 2026-12-12
 
 - Follow the versioned Analytics choice from Art Cookie Choices Pro 1.7.1 in Basic, Advanced and Cookieless modes.

@@ -42,6 +42,17 @@ Maintained by **Tecnoacquisti.com®**, the module connects the shop to the merch
 3. Configure your Matomo instance URL and Site ID.
 4. (Optional) Add your API Token to display dashboard statistics, product metrics, and exports directly in the PrestaShop back office.
 
+## Reporting API configuration
+
+In the module settings, enter the final HTTPS URL of your Matomo installation, its site ID and a reporting token with read access. Save the settings, then select **Test API connection**. The test requests today's visits directly, even when statistics caching is enabled. A report with zero visits is valid.
+
+- **POST (recommended)** sends the token in the request body. New installations and upgrades default to POST. Existing tokens are preserved.
+- **GET (legacy)** sends the token in the URL. Servers and proxies may record it in access logs. Select this only if your installation requires GET and the token permits it. The module never retries a failed POST as GET.
+- The form shows only the final four token characters. Keep the mask or leave the field blank to retain the token. To clear it, enable **Remove saved reporting token on save**. When changing the endpoint, re-enter credentials for that endpoint.
+- **Statistics cache** defaults to **Disabled**. Choose 5, 15, 30 or 60 minutes to reuse successful reports for dashboards, exports and product statistics. Entries are isolated by shop, endpoint, site ID, method, credentials and report parameters. Failed requests are never cached.
+
+The reporting method has no effect on browser tracking or server purchase delivery. For a timeout, check connectivity from the shop server. For HTTP 401, verify the token and whether it requires POST. For HTTP 403, check permissions and firewall rules.
+
 ## Back-office statistics
 
 The Matomo API token enables a dedicated statistics page in the PrestaShop back office. The page includes ecommerce KPIs, visits, revenue by channel, top countries by revenue, top products by revenue, and top categories by revenue.

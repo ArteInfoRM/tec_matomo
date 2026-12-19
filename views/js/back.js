@@ -53,6 +53,25 @@
   document.addEventListener('DOMContentLoaded', function () {
     var managerSelect = document.querySelector('[name="TEC_MATOMO_CONSENT_MANAGER"]');
 
+    const apiToken = document.querySelector('[name="TEC_MATOMO_TOKEN"]');
+    const siteId = document.querySelector('[name="TEC_MATOMO_SITEID"]');
+    const endpoint = document.querySelector('[name="TEC_MATOMO_URL"]');
+    if (apiToken) {
+      apiToken.maxLength = 256;
+      apiToken.autocomplete = 'off';
+      apiToken.pattern = '[A-Za-z0-9_\\-]{16,256}|[*]{8}([A-Za-z0-9_\\-]{4})?';
+    }
+    if (siteId) {
+      siteId.pattern = '[1-9][0-9]{0,9}';
+      siteId.maxLength = 10;
+      siteId.required = true;
+    }
+    if (endpoint) {
+      endpoint.type = 'url';
+      endpoint.maxLength = 2048;
+      endpoint.required = true;
+    }
+
     updateLgPurposeVisibility();
 
     if (managerSelect) {

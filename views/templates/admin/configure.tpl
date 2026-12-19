@@ -23,4 +23,10 @@
 			<i class="icon-bar-chart"></i> {l s='Open Matomo statistics' mod='tec_matomo'}
 		</a>
 	</p>
+    <form method="post" action="{$mtm_test_url|escape:'html':'UTF-8'}">
+        <button type="submit" class="btn btn-default" name="testTecMatomoApi" value="1">
+            <i class="icon-plug"></i> {l s='Test API connection' mod='tec_matomo'}
+        </button>
+        <span class="help-block">{l s='Tests the saved settings without using the statistics cache. Save changes before testing.' mod='tec_matomo'}</span>
+    </form>
 </div>

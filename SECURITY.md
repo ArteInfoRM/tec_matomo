@@ -24,6 +24,14 @@ repository and the applicable customer delivery channel. Commercial assistance
 and security update availability are managed separately. Read each update note
 for affected versions, compatibility requirements, and any required action.
 
+## Reporting credentials
+
+Use a read-only token and the final HTTPS endpoint. The reporting API defaults to POST.
+Select legacy GET only if required. It places the token in the URL, which servers
+and intermediaries may retain in access logs. Rotate tokens previously exposed
+in logs. The module does not automatically retry with a different HTTP method.
+Keep the PrestaShop cache directory private when enabling report caching.
+
 ## Purchase tracking credentials and storage
 
 The optional purchase tracking token is distinct from the reporting token.

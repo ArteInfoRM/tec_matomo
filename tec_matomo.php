@@ -8,17 +8,19 @@
  *  @copyright 2009-2026 Tecnoacquisti.com
  *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
  *
- *  @version   1.3.2
+ *  @version   1.4.0
  */
 if (!defined('_PS_VERSION_')) {
     exit;
 }
 
 require_once __DIR__ . '/classes/PurchaseTracking.php';
+require_once __DIR__ . '/classes/Reporting.php';
 
 class Tec_matomo extends Module
 {
     use TecMatomoPurchaseTracking;
+    use TecMatomoReporting;
 
     protected $config_form = false;
     protected $trackedOrderIds = [];
@@ -27,7 +29,7 @@ class Tec_matomo extends Module
     {
         $this->name = 'tec_matomo';
         $this->tab = 'analytics_stats';
-        $this->version = '1.3.2';
+        $this->version = '1.4.0';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
 
@@ -79,6 +81,7 @@ class Tec_matomo extends Module
         Configuration::updateValue('TEC_MATOMO_IUBENDA_PURPOSE', 4);
 
         return parent::install()
+            && $this->installReportingSettings()
             && $this->installStatsTab()
             && $this->registerHook('displayFooterProduct')
             && $this->registerHook('displayFooter')
@@ -98,6 +101,8 @@ class Tec_matomo extends Module
         Configuration::deleteByName('TEC_MATOMO_URL');
         Configuration::deleteByName('TEC_MATOMO_SITEID');
         Configuration::deleteByName('TEC_MATOMO_TOKEN');
+        Configuration::deleteByName('TEC_MATOMO_API_METHOD');
+        Configuration::deleteByName('TEC_MATOMO_CACHE_TTL');
         Configuration::deleteByName('TEC_MATOMO_ECOMMERCE');
         Configuration::deleteByName('TEC_MATOMO_PURCHASE_STATES');
         Configuration::deleteByName('TEC_MATOMO_PURCHASE_SERVER');
@@ -192,12 +197,15 @@ class Tec_matomo extends Module
         $useSsl = (bool) Configuration::get('PS_SSL_ENABLED_EVERYWHERE') || (bool) Configuration::get('PS_SSL_ENABLED');
         $shop_base_url = $this->context->link->getBaseLink((int) $this->context->shop->id, $useSsl);
 
-        if (((bool) Tools::isSubmit('submitTec_matomoModule')) == true) {
+        if (isset($_POST['testTecMatomoApi'])) {
+            $output .= $this->testReportingConnection();
+        } elseif (isset($_POST['submitTec_matomoModule'])) {
             $output .= $this->postProcess();
         }
 
         $this->smarty->assign([
             'shop_base_url' => $shop_base_url,
+            'mtm_test_url' => $this->context->link->getAdminLink('AdminModules') . '&configure=' . $this->name,
             'mtm_stats_url' => $this->context->link->getAdminLink('AdminTecMatomoStats'),
         ]);
 
@@ -277,10 +285,52 @@ class Tec_matomo extends Module
                     [
                         'type' => 'text',
                         'label' => $this->l('Matomo API Token'),
-                        'desc' => $this->l('Optional: import and/or show data in PrestaShop back office'),
+                        'desc' => $this->l('Optional reporting token. Leave empty or keep the mask to retain the saved token. Use HTTPS.'),
+                        'maxlength' => 256,
                         'name' => 'TEC_MATOMO_TOKEN',
                     ],
 
+                    [
+                        'type' => 'switch',
+                        'label' => $this->l('Remove saved reporting token on save'),
+                        'name' => 'TEC_MATOMO_REMOVE_TOKEN',
+                        'is_bool' => true,
+                        'values' => [
+                            ['id' => 'remove_token_on', 'value' => true, 'label' => $this->l('Yes')],
+                            ['id' => 'remove_token_off', 'value' => false, 'label' => $this->l('No')],
+                        ],
+                    ],
+                    [
+                        'type' => 'select',
+                        'label' => $this->l('Reporting API method'),
+                        'name' => 'TEC_MATOMO_API_METHOD',
+                        'desc' => $this->l('POST sends the token in the request body. Legacy GET puts it in the URL, where servers and proxies may log it. Use GET only when required.'),
+                        'options' => [
+                            'query' => [
+                                ['id' => 'POST', 'name' => $this->l('POST (recommended)')],
+                                ['id' => 'GET', 'name' => $this->l('GET (legacy)')],
+                            ],
+                            'id' => 'id',
+                            'name' => 'name',
+                        ],
+                    ],
+                    [
+                        'type' => 'select',
+                        'label' => $this->l('Statistics cache'),
+                        'name' => 'TEC_MATOMO_CACHE_TTL',
+                        'desc' => $this->l('Reuse successful reports for the selected time, including exports and product statistics.'),
+                        'options' => [
+                            'query' => [
+                                ['id' => '0', 'name' => $this->l('Disabled')],
+                                ['id' => '5', 'name' => $this->l('5 minutes')],
+                                ['id' => '15', 'name' => $this->l('15 minutes')],
+                                ['id' => '30', 'name' => $this->l('30 minutes')],
+                                ['id' => '60', 'name' => $this->l('60 minutes')],
+                            ],
+                            'id' => 'id',
+                            'name' => 'name',
+                        ],
+                    ],
                     [
                         'type' => 'select',
                         'label' => $this->l('Qualifying purchase states'),
@@ -513,12 +563,17 @@ class Tec_matomo extends Module
      */
     protected function getConfigFormValues()
     {
+        $reporting = $this->reportingSettings();
+
         return [
             // BASE
             'TEC_MATOMO_ACTIVE' => Tools::getValue('TEC_MATOMO_ACTIVE', Configuration::get('TEC_MATOMO_ACTIVE')),
-            'TEC_MATOMO_URL' => Tools::getValue('TEC_MATOMO_URL', Configuration::get('TEC_MATOMO_URL')),
-            'TEC_MATOMO_SITEID' => Tools::getValue('TEC_MATOMO_SITEID', Configuration::get('TEC_MATOMO_SITEID')),
-            'TEC_MATOMO_TOKEN' => Tools::getValue('TEC_MATOMO_TOKEN', Configuration::get('TEC_MATOMO_TOKEN')),
+            'TEC_MATOMO_URL' => $reporting['TEC_MATOMO_URL'],
+            'TEC_MATOMO_SITEID' => $reporting['TEC_MATOMO_SITEID'],
+            'TEC_MATOMO_TOKEN' => $this->maskedReportingToken(),
+            'TEC_MATOMO_REMOVE_TOKEN' => 0,
+            'TEC_MATOMO_API_METHOD' => $reporting['TEC_MATOMO_API_METHOD'],
+            'TEC_MATOMO_CACHE_TTL' => $reporting['TEC_MATOMO_CACHE_TTL'],
 
             'TEC_MATOMO_PURCHASE_STATES[]' => $this->qualifyingPurchaseStates((int) $this->context->shop->id),
             'TEC_MATOMO_PURCHASE_SERVER' => (int) $this->purchaseConfiguration('TEC_MATOMO_PURCHASE_SERVER', (int) $this->context->shop->id),
@@ -591,7 +646,14 @@ class Tec_matomo extends Module
         // Leggo i valori già “merge-ati” con Configuration
         $form_values = $this->getConfigFormValues();
         try {
+            $reporting = $this->validateReportingForm();
             $purchaseSettings = $this->validatePurchaseForm();
+            $oldUrl = rtrim((string) Configuration::get('TEC_MATOMO_URL'), '/') . '/';
+            $purchaseInput = isset($_POST['TEC_MATOMO_PURCHASE_TOKEN']) ? $_POST['TEC_MATOMO_PURCHASE_TOKEN'] : '';
+            if ($reporting['TEC_MATOMO_URL'] !== $oldUrl && $purchaseSettings['token'] !== ''
+                && ($purchaseInput === '' || $purchaseInput === $this->maskedPurchaseToken((int) $this->context->shop->id))) {
+                throw new InvalidArgumentException('Enter the purchase token again when changing the Matomo URL.');
+            }
         } catch (InvalidArgumentException $exception) {
             return $this->displayError($this->l($exception->getMessage()));
         }
@@ -617,33 +679,18 @@ class Tec_matomo extends Module
                     Configuration::updateValue($key, Tools::getValue($key), true);
                     break;
 
+                case 'TEC_MATOMO_REMOVE_TOKEN':
+                    break;
                 case 'TEC_MATOMO_URL':
-                    $url = trim((string) Tools::getValue($key));
-                    if (substr($url, -1) !== '/') {
-                        $url .= '/';
-                    }
-                    if (!Validate::isAbsoluteUrl($url)) {
-                        $this->_errors[] = sprintf('%s %s', $url, $this->l('is not a valid URL'));
-                    } else {
-                        Configuration::updateValue($key, $url);
-                    }
-                    break;
-
                 case 'TEC_MATOMO_SITEID':
-                    $idSite = (int) Tools::getValue($key);
-                    if ($idSite < 1) {
-                        $this->_errors[] = sprintf('%s %s', $idSite, $this->l('is not a valid ID'));
-                    } else {
-                        Configuration::updateValue($key, $idSite);
+                case 'TEC_MATOMO_TOKEN':
+                case 'TEC_MATOMO_API_METHOD':
+                case 'TEC_MATOMO_CACHE_TTL':
+                    if (!Configuration::updateValue($key, $reporting[$key])) {
+                        return $this->displayError($this->l('Could not save Matomo reporting settings.'));
                     }
                     break;
 
-                case 'TEC_MATOMO_TOKEN':
-                    // opzionale: nessuna validazione forte
-                    Configuration::updateValue($key, (string) Tools::getValue($key));
-                    break;
-
-                    // --- PRIVACY MODE (enum) ---
                 case 'TEC_MATOMO_PRIVACY_MODE':
                     $mode = (string) Tools::getValue($key, 'none');
                     if (!in_array($mode, $allowedPrivacy, true)) {
@@ -888,7 +935,7 @@ class Tec_matomo extends Module
             'label' => $this->l('Last 30 days'),
         ];
         $productData = $this->getProductMatomoData($idProduct, $dateRange);
-        if ($productData['rows'] === []) {
+        if ($productData['rows'] === [] && $productData['error'] === '') {
             $yearDateTo = date('Y-m-d', strtotime('-1 day'));
             $yearDateRange = [
                 'date_from' => date('Y-01-01', strtotime($yearDateTo)),
@@ -1455,54 +1502,6 @@ class Tec_matomo extends Module
         $label = preg_replace('/\s+/', ' ', trim($label));
 
         return $label === null ? '' : Tools::strtolower($label);
-    }
-
-    protected function callMatomoApi($method, $dateRange, $extraParams = [])
-    {
-        $baseUrl = rtrim((string) Configuration::get('TEC_MATOMO_URL'), '/') . '/';
-        $params = array_merge([
-            'module' => 'API',
-            'method' => $method,
-            'idSite' => (int) Configuration::get('TEC_MATOMO_SITEID'),
-            'period' => 'range',
-            'date' => $dateRange['date_from'] . ',' . $dateRange['date_to'],
-            'format' => 'JSON',
-            'token_auth' => (string) Configuration::get('TEC_MATOMO_TOKEN'),
-        ], $extraParams);
-        $url = $baseUrl . 'index.php?' . http_build_query($params, '', '&');
-        if (!function_exists('curl_init')) {
-            return ['error' => $this->l('Matomo API did not return data.')];
-        }
-
-        $handle = curl_init($url);
-        if ($handle === false) {
-            return ['error' => $this->l('Matomo API did not return data.')];
-        }
-        curl_setopt_array($handle, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_TIMEOUT => 20,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_HTTPHEADER => ['Accept: application/json'],
-        ]);
-        $response = curl_exec($handle);
-        $httpCode = (int) curl_getinfo($handle, CURLINFO_HTTP_CODE);
-        curl_close($handle);
-
-        if ($response === false || $response === '' || $httpCode < 200 || $httpCode >= 300) {
-            return ['error' => $this->l('Matomo API did not return data.')];
-        }
-
-        $data = json_decode($response, true);
-        if (!is_array($data)) {
-            return ['error' => $this->l('Matomo API returned an invalid response.')];
-        }
-
-        if (isset($data['result']) && $data['result'] === 'error') {
-            return ['error' => isset($data['message']) ? (string) $data['message'] : $this->l('Matomo API returned an error.')];
-        }
-
-        return $data;
     }
 
     protected function normalizeDashboardChannelRows($rows)
