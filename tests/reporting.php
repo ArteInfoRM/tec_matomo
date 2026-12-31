@@ -20,6 +20,7 @@ define('_PS_CACHE_DIR_', sys_get_temp_dir() . '/matomo-fixture-' . uniqid() . '/
 class Module
 {
     public $context;
+    protected $_errors = [];
 
     public function l($message)
     {
@@ -40,6 +41,11 @@ class Module
 class Configuration
 {
     public static $values = [];
+
+    public static function updateValue($key, $value)
+    {
+        return self::updateGlobalValue($key, $value);
+    }
 
     public static function get($key)
     {
@@ -67,6 +73,43 @@ class ReportingProbe extends Tec_matomo
     public $calls = 0;
     public $live = false;
     public $fail = false;
+
+    protected function purchaseStateOptions()
+    {
+        return [];
+    }
+
+    protected function validatePurchaseForm()
+    {
+        return ['token' => ''];
+    }
+
+    public function switches()
+    {
+        $switches = [];
+        foreach ($this->getConfigForm()['form']['input'] as $field) {
+            if ($field['type'] === 'switch') {
+                $switches[$field['name']] = array_column($field['values'], 'value');
+            }
+        }
+
+        return $switches;
+    }
+
+    protected function getConfigFormValues()
+    {
+        $fields = $this->switches();
+        unset($fields['TEC_MATOMO_PURCHASE_SERVER']);
+
+        return $this->reportingSettings() + $fields;
+    }
+
+    public function save($data)
+    {
+        $_POST = $data;
+
+        return $this->postProcess();
+    }
 
     public function __construct()
     {
@@ -128,6 +171,31 @@ Configuration::$values = [
 checkReporting(upgrade_module_1_4_0($probe), 'Upgrade failed');
 checkReporting(Configuration::get('TEC_MATOMO_API_METHOD') === 'POST', 'Unexpected default');
 checkReporting($probe->mask() === '********abc1', 'Mask failed');
+$switches = $probe->switches();
+foreach ($switches as $name => $values) {
+    checkReporting($values === [1, 0], 'Invalid switch options for ' . $name);
+}
+$remove = 'TEC_MATOMO_REMOVE_TOKEN';
+unset($switches['TEC_MATOMO_PURCHASE_SERVER'], $switches[$remove]);
+foreach (['1', '0', '1'] as $value) {
+    $data = array_fill_keys(array_keys($switches), $value);
+    $data[$remove] = (string) $probe->switches()[$remove][1];
+    $data['TEC_MATOMO_TOKEN'] = $probe->mask();
+    checkReporting($probe->save($data) === 'OK', 'Switch save failed');
+    checkReporting(Configuration::get('TEC_MATOMO_TOKEN') === $token, 'Lost saved token');
+    foreach (array_keys($switches) as $name) {
+        checkReporting(Configuration::get($name) === (int) $value, 'Wrong saved value for ' . $name);
+    }
+}
+$saved = Configuration::$values;
+foreach (array_merge(array_keys($switches), [$remove]) as $name) {
+    foreach (['', '2', ['0']] as $invalid) {
+        checkReporting($probe->save([$name => $invalid, 'TEC_MATOMO_CACHE_TTL' => '5']) !== 'OK', 'Invalid switch accepted');
+        checkReporting(Configuration::$values === $saved, 'Invalid switch changed settings');
+    }
+}
+checkReporting($probe->save([$remove => '1']) === 'OK' && Configuration::get('TEC_MATOMO_TOKEN') === '', 'Removal failed');
+Configuration::$values = $saved;
 foreach (['', $probe->mask()] as $input) {
     checkReporting($probe->form(['TEC_MATOMO_TOKEN' => $input])['TEC_MATOMO_TOKEN'] === $token, 'Lost token');
 }

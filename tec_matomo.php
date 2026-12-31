@@ -8,7 +8,7 @@
  *  @copyright 2009-2026 Tecnoacquisti.com
  *  @license   One Paid Licence By WebSite Using This Module. No Rent. No Sell. No Share.
  *
- *  @version   1.4.0
+ *  @version   1.4.1
  */
 if (!defined('_PS_VERSION_')) {
     exit;
@@ -29,7 +29,7 @@ class Tec_matomo extends Module
     {
         $this->name = 'tec_matomo';
         $this->tab = 'analytics_stats';
-        $this->version = '1.4.0';
+        $this->version = '1.4.1';
         $this->author = 'Tecnoacquisti.com';
         $this->need_instance = 0;
 
@@ -267,8 +267,8 @@ class Tec_matomo extends Module
                         'is_bool' => true,
                         'desc' => $this->l('Active monitoring of statistics with Matomo'),
                         'values' => [
-                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
-                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                            ['id' => 'active_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => 0, 'label' => $this->l('Disabled')],
                         ],
                     ],
                     [
@@ -296,8 +296,8 @@ class Tec_matomo extends Module
                         'name' => 'TEC_MATOMO_REMOVE_TOKEN',
                         'is_bool' => true,
                         'values' => [
-                            ['id' => 'remove_token_on', 'value' => true, 'label' => $this->l('Yes')],
-                            ['id' => 'remove_token_off', 'value' => false, 'label' => $this->l('No')],
+                            ['id' => 'remove_token_on', 'value' => 1, 'label' => $this->l('Yes')],
+                            ['id' => 'remove_token_off', 'value' => 0, 'label' => $this->l('No')],
                         ],
                     ],
                     [
@@ -367,8 +367,8 @@ class Tec_matomo extends Module
                         'is_bool' => true,
                         'desc' => $this->l('Track orders, carts and product impressions'),
                         'values' => [
-                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
-                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                            ['id' => 'active_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => 0, 'label' => $this->l('Disabled')],
                         ],
                     ],
                     [
@@ -378,8 +378,8 @@ class Tec_matomo extends Module
                         'is_bool' => true,
                         'desc' => $this->l('Associate a persistent identifier (may require consent under GDPR)'),
                         'values' => [
-                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
-                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                            ['id' => 'active_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => 0, 'label' => $this->l('Disabled')],
                         ],
                     ],
                     [
@@ -389,8 +389,8 @@ class Tec_matomo extends Module
                         'is_bool' => true,
                         'desc' => $this->l('Adds the noscript tracking pixel'),
                         'values' => [
-                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
-                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                            ['id' => 'active_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => 0, 'label' => $this->l('Disabled')],
                         ],
                     ],
 
@@ -465,8 +465,8 @@ class Tec_matomo extends Module
                         'is_bool' => true,
                         'desc' => $this->l('Use secure cookies when site runs on HTTPS'),
                         'values' => [
-                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
-                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                            ['id' => 'active_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => 0, 'label' => $this->l('Disabled')],
                         ],
                     ],
 
@@ -478,8 +478,8 @@ class Tec_matomo extends Module
                         'is_bool' => true,
                         'desc' => $this->l('Will set cookie domain to the base domain'),
                         'values' => [
-                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
-                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                            ['id' => 'active_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => 0, 'label' => $this->l('Disabled')],
                         ],
                     ],
                     [
@@ -495,8 +495,8 @@ class Tec_matomo extends Module
                         'is_bool' => true,
                         'desc' => $this->l('Preserve visitor ID when navigating across your domains'),
                         'values' => [
-                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
-                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                            ['id' => 'active_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => 0, 'label' => $this->l('Disabled')],
                         ],
                     ],
                     [
@@ -512,8 +512,8 @@ class Tec_matomo extends Module
                         'is_bool' => true,
                         'desc' => $this->l('Use document.domain + "/" + document.title'),
                         'values' => [
-                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
-                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                            ['id' => 'active_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => 0, 'label' => $this->l('Disabled')],
                         ],
                     ],
 
@@ -539,8 +539,8 @@ class Tec_matomo extends Module
                         'is_bool' => true,
                         'desc' => $this->l('Improves “time on page” accuracy'),
                         'values' => [
-                            ['id' => 'active_on', 'value' => true, 'label' => $this->l('Enabled')],
-                            ['id' => 'active_off', 'value' => false, 'label' => $this->l('Disabled')],
+                            ['id' => 'active_on', 'value' => 1, 'label' => $this->l('Enabled')],
+                            ['id' => 'active_off', 'value' => 0, 'label' => $this->l('Disabled')],
                         ],
                     ],
                     [
@@ -643,7 +643,17 @@ class Tec_matomo extends Module
         $output = '';
         $this->_errors = [];
 
-        // Leggo i valori già “merge-ati” con Configuration
+        $switches = [
+            'TEC_MATOMO_ACTIVE', 'TEC_MATOMO_ECOMMERCE', 'TEC_MATOMO_USERID',
+            'TEC_MATOMO_JS', 'TEC_MATOMO_SECURECOOKIE', 'TEC_MATOMO_SUBDOMAINS',
+            'TEC_MATOMO_CROSSDOMAIN', 'TEC_MATOMO_TITLE_DOMAIN', 'TEC_MATOMO_HEARTBEAT_ENABLE',
+        ];
+        foreach ($switches as $key) {
+            if (array_key_exists($key, $_POST) && !in_array($_POST[$key], ['0', '1'], true)) {
+                return $this->displayError($this->l('Invalid switch value.'));
+            }
+        }
+
         $form_values = $this->getConfigFormValues();
         try {
             $reporting = $this->validateReportingForm();
@@ -663,6 +673,12 @@ class Tec_matomo extends Module
         $allowedConsentManagers = ['disabled', 'lg', 'artcookie', 'iubenda', 'cookiebot', 'cookieyes'];
 
         foreach (array_keys($form_values) as $key) {
+            if (in_array($key, $switches, true)) {
+                if (isset($_POST[$key]) && !Configuration::updateValue($key, (int) $_POST[$key])) {
+                    return $this->displayError($this->l('Could not save the switch setting.'));
+                }
+                continue;
+            }
             switch ($key) {
                 case 'TEC_MATOMO_PURCHASE_STATES[]':
                     Configuration::updateValue('TEC_MATOMO_PURCHASE_STATES', $purchaseSettings['states']);
@@ -707,20 +723,6 @@ class Tec_matomo extends Module
                     Configuration::updateValue('TEC_MATOMO_CONSENT_MANAGER', $manager);
                     Configuration::updateValue('TEC_MATOMO_LG_ENABLE', $manager === 'lg' ? 1 : 0);
                     Configuration::updateValue('TEC_MATOMO_ARTCOOKIE_ENABLE', $manager === 'artcookie' ? 1 : 0);
-                    break;
-
-                    // --- BOOLEANS (switch/radio) ---
-                case 'TEC_MATOMO_ACTIVE':
-                case 'TEC_MATOMO_ECOMMERCE':
-                case 'TEC_MATOMO_USERID':
-                case 'TEC_MATOMO_JS':
-                case 'TEC_MATOMO_SECURECOOKIE':
-                case 'TEC_MATOMO_SUBDOMAINS':
-                case 'TEC_MATOMO_CROSSDOMAIN':
-                case 'TEC_MATOMO_TITLE_DOMAIN':
-                case 'TEC_MATOMO_HEARTBEAT_ENABLE':
-                case 'TEC_MATOMO_ARTCOOKIE_ENABLE':
-                    Configuration::updateValue($key, (int) (bool) Tools::getValue($key));
                     break;
 
                     // --- BASE DOMAIN (per sottodomini) ---

@@ -115,6 +115,11 @@
     <div class="generated-note">Generated from the Markdown source included with the module.</div>
 <h1>CHANGELOG</h1>
 <p>All notable changes to this project will be documented in this file. The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and this project adheres to <a href="https://semver.org/">Semantic Versioning</a>.</p>
+<h2>[1.4.1] - 2026-12-31</h2>
+<ul>
+<li>Fix a settings save error when the option to remove the reporting token is set to No. An empty or unchanged masked token field now keeps the saved token.</li>
+<li>Submit explicit 1 and 0 values for all configuration switches and reject invalid switch values before saving settings.</li>
+</ul>
 <h2>[1.4.0] - 2026-12-19</h2>
 <ul>
 <li>Default reporting requests to HTTPS POST and offer explicit legacy GET with a URL logging warning.</li>

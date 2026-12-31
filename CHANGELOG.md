@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),  
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-31
+
+- Fix a settings save error when the option to remove the reporting token is set to No. An empty or unchanged masked token field now keeps the saved token.
+- Submit explicit 1 and 0 values for all configuration switches and reject invalid switch values before saving settings.
+
 ## [1.4.0] - 2026-12-19
 
 - Default reporting requests to HTTPS POST and offer explicit legacy GET with a URL logging warning.

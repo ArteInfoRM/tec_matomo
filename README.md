@@ -31,7 +31,7 @@ Maintained by **Tecnoacquisti.com®**, the module connects the shop to the merch
 
 ## Requirements
 
-- PrestaShop 1.7.5 or newer
+- PrestaShop 1.7.5–1.7.8.x / 8.x / 9.x
 - Matomo On-Premise or Matomo Cloud instance (URL and Site ID required)
 - PHP cURL extension for back-office API statistics, product metrics, and exports
 
